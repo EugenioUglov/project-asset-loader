@@ -6,6 +6,7 @@ import ProjectAssetLoader from '../src/index.js';
 function mockBrowserEnvironment() {
     global.document = {
         currentScript: { src: 'http://localhost/js/main.js' },
+        querySelector: () => null,
         createElement: (tagName) => {
             const element = { tagName, attributes: {} };
             return element;

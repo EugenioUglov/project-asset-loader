@@ -14,7 +14,7 @@
          */
         constructor({ currentScriptUrl = '', enableDebug = false } = {}) {
             const scriptUrl = currentScriptUrl || (document.currentScript ? document.currentScript.src : '');
-            this.#basePath = this.#calculateBasePath(scriptUrl);
+            this.#basePath = this.#calculateBasePath({ url: scriptUrl });
             this.#enableDebug = enableDebug;
             this.#enableDebug && console.log("📦 AssetLoader: Initialized with base path ->", this.#basePath);
         }
