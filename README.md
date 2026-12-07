@@ -46,13 +46,23 @@ loader.loadStyle({ path: './css/styles.css' })
 loader.loadJavaScript({ path: './js/feature.js' })
   .then(() => console.log('Script loaded!'));
 
-// Load Mustache HTML template and render to DOM element
+// Variant 1. Load Mustache HTML template and render to DOM element by element id
 loader.loadMustacheHtmlToDomElementById({
   targetId: 'app-container',
   pathHtml: './templates/user-card.html',
   data: { name: 'John Doe', role: 'Developer' }
 }).then(renderedHtml => {
   console.log('HTML successfully injected!');
+});
+
+// Variant 2. Load Mustache HTML template and render to an existing DOM element directly
+const container = document.getElementById('app-container');
+loader.loadMustacheHtmlToDomElement({
+  element: container,
+  pathHtml: './templates/user-card.html',
+  data: { name: 'John Doe', role: 'Developer' }
+}).then(renderedHtml => {
+  console.log('HTML successfully injected into existing element!');
 });
 ```
 
@@ -107,6 +117,12 @@ Injects a stylesheet `<link>` tag into `<head>`. Returns a `Promise`.
 ### `loadMustacheHtmlToDomElementById({ targetId, pathHtml, data })`
 Fetches an HTML template, automatically loads Mustache.js if not present, renders the template with the provided data, and injects the resulting HTML into the target element. Returns a `Promise<string>`.
 - **`targetId`** *(string)*: ID of the DOM container element.
+- **`pathHtml`** *(string)*: Path to the HTML template file.
+- **`data`** *(object)*: Object containing variables for Mustache rendering.
+
+### `loadMustacheHtmlToDomElement({ element, pathHtml, data })`
+Fetches an HTML template, automatically loads Mustache.js if not present, renders the template with the provided data, and injects the resulting HTML into an existing DOM element. Returns a `Promise<string>`.
+- **`element`** *(HTMLElement)*: The DOM element where the rendered HTML will be inserted.
 - **`pathHtml`** *(string)*: Path to the HTML template file.
 - **`data`** *(object)*: Object containing variables for Mustache rendering.
 
