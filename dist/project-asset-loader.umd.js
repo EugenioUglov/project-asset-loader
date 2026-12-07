@@ -127,7 +127,30 @@
         }
 
         /**
+
          * Loads an HTML template, renders it using Mustache with the provided data, and injects it into a DOM element.
+
+         * @param {Object} params - The parameters object.
+
+         * @param {HTMLElement} params.element - The DOM element where the rendered HTML will be inserted.
+
+         * @param {string} params.pathHtml - The path to the HTML template file.
+
+         * @param {Object} [params.data={}] - The data object to render with the Mustache template.
+
+         * @returns {Promise<string>} A promise that resolves with the rendered HTML string.
+
+         */
+
+        async loadMustacheHtmlToDomElement({ element, pathHtml, data }) {
+
+            return this.#loadMustacheHtmlToDomElementImpl({ element, pathHtml, data });
+
+        }
+
+
+        /**
+         * Loads an HTML template, renders it using Mustache with the provided data, and injects it into a DOM element by its ID.
          * @param {Object} params - The parameters object.
          * @param {string} params.targetId - The ID of the DOM element where the rendered HTML will be inserted.
          * @param {string} params.pathHtml - The path to the HTML template file.
@@ -135,42 +158,66 @@
          * @returns {Promise<string>} A promise that resolves with the rendered HTML string.
          */
         async loadMustacheHtmlToDomElementById({ targetId, pathHtml, data }) {
+            const element = document.getElementById(targetId);
+
+            if (!element) {
+
+                console.error(`Debug: Searching for #${targetId}`);
+
+                console.error("Current DOM snapshot:", document.body.innerHTML);
+
+                throw new Error(`AssetLoader: Failed to load HTML -> Element with id ${targetId} doesn't exist.`);
+
+            }
+
+            return this.#loadMustacheHtmlToDomElementImpl({ element, pathHtml, data });
+        }
+
+
+        /**
+         * Internal implementation for loading Mustache HTML into a DOM element.
+         * @private
+         * @param {Object} params - The parameters object.
+         * @param {HTMLElement} params.element - The DOM element where the rendered HTML will be inserted.
+         * @param {string} params.pathHtml - The path to the HTML template file.
+         * @param {Object} [params.data={}] - The data object to render with the Mustache template.
+         * @returns {Promise<string>} A promise that resolves with the rendered HTML string.
+         */
+        async #loadMustacheHtmlToDomElementImpl({ element, pathHtml, data }) {
             await this.loadJavaScript({ path: this.#mustacheCdnPath });
 
             const normalizedPath = this.#getNormalizedPath({ path: pathHtml });
-            
+
             let templateText;
 
             if (this.#cache.has(normalizedPath)) {
+
                 templateText = this.#cache.get(normalizedPath);
+
             } else {
+
                 const response = await fetch(normalizedPath);
 
                 if (!response.ok) {
+
                     throw new Error(`AssetLoader: Failed to load HTML -> ${response.statusText} , Path: ${normalizedPath}`);
+
                 }
-                
+
                 templateText = await response.text();
                 this.#cache.set(normalizedPath, templateText);
+
             }
 
             const renderedHtml = Mustache.render(templateText, data);
-            
-            const targetElement = document.getElementById(targetId);
 
-            if (!targetElement) {
-                console.error(`Debug: Searching for #${targetId}`);
-                console.error("Current DOM snapshot:", document.body.innerHTML);
-                throw new Error(`AssetLoader: Failed to load HTML -> Element with id ${targetId} doesn't exist.`);
-            }
-
-            targetElement.innerHTML = renderedHtml;
+            element.innerHTML = renderedHtml;
 
             this.#enableDebug && console.log("📦 AssetLoader: Loaded HTML ->", normalizedPath);
 
             return renderedHtml;
         }
-        
+
         /**
          * Calculates the base path directory from a given URL string.
          * @private
@@ -182,10 +229,9 @@
             if (url) {
                 return url.substring(0, url.lastIndexOf('/') + 1);
             }
-
             return '';
         }
-        
+
         /**
          * Normalizes a relative or absolute asset path.
          * @private
@@ -198,11 +244,12 @@
             if (/^https?:\/\//i.test(path)) {
                 return path;
             }
-            
+
             // Combine base path with the requested file path
             // FEATURE_BASE_PATH should point to the correct folder
             return (typeof this.#basePath !== 'undefined' ? this.#basePath : '') + path.replace(/^\/+/, '');
         }
+
     }
 
     return ProjectAssetLoader;
